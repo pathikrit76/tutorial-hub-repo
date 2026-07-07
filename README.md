@@ -1,360 +1,147 @@
-# Tutorial Platform
+# 🎓 Technutia — Technical Tutorial Platform
 
-A fully dynamic, production-ready technical tutorial platform built with React, Vite, Tailwind CSS, and Firebase. Features secure authentication, admin dashboard, progress tracking, and comprehensive content management.
+[![React](https://img.shields.io/badge/React-18-blue.svg?logo=react)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF.svg?logo=vite)](https://vitejs.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38B2AC.svg?logo=tailwindcss)](https://tailwindcss.com)
+[![Firebase](https://img.shields.io/badge/Firebase-10-FFCA28.svg?logo=firebase)](https://firebase.google.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## 🚀 Features
+A fully dynamic, high-performance, and premium technical tutorial platform built with React, Vite, Tailwind CSS, and Firebase. It features robust user authentication, a multi-tab learning hub, interactive markdown page-by-page progress tracking, premium checkouts with visual celebrations, and an admin dashboard for content management.
 
-- **Authentication**: Secure login/signup with Firebase Auth (email/password + Google OAuth)
-- **Role-based Access**: Admin and user roles with protected routes
-- **Admin Dashboard**: Create, edit, and manage tutorials with rich content support
-- **Content Types**: Markdown text, syntax-highlighted code, images, and embedded videos
-- **Progress Tracking**: Mark tutorials as completed and resume reading
-- **Comments & Feedback**: Interactive discussion system
-- **Search & Filtering**: Find tutorials by title, description, or category
-- **Responsive Design**: Mobile-first design with dark/light mode
-- **Ad Integration**: Google AdSense and Bing Ads support
-- **Security**: Protected API routes, input validation, and secure file uploads
+---
 
-## 🛠️ Tech Stack
+## 🚀 Key Features
 
-- **Frontend**: React 18, Vite, Tailwind CSS
-- **Backend**: Firebase (Firestore, Auth, Storage)
+| Feature Area | Description | Highlights |
+| :--- | :--- | :--- |
+| **Authentication** | Secure email/password and Google OAuth providers | Firebase Auth, Google Profile sync |
+| **Role-based Access** | Multi-tier routing for users, guests, and administrators | Secure admin dashboard, private pages |
+| **Interactive Reader** | Paginated lessons dynamically split by headers with code copying | Syntax highlighting, H2/H3 header parsing |
+| **Progress Tracker** | Real-time section progress bars synced to Cloud Firestore | Offline `localStorage` backup fallbacks |
+| **Premium Checkout** | Full-screen interactive payment simulation and redirection | Floating balloon and confetti celebration overlays |
+| **Admin Controls** | Dashboard to draft, review, update, publish, and delete tutorials | Custom content section editor, user manager |
+| **AdSense Support** | Monetization ready out-of-the-box | Integrated placeholders for Google & Bing ads |
+
+---
+
+## 🛠️ Technology Stack
+
+- **Frontend Core**: React 18, Vite (Fast HMR development server)
+- **Styling System**: Tailwind CSS (Tailored UI classes, typography utilities)
+- **Database & Services**: Cloud Firestore, Firebase Authentication, Cloud Storage
 - **Routing**: React Router v6
-- **Styling**: Tailwind CSS with custom components
+- **Content Rendering**: React Markdown, Prism Syntax Highlighter (One Dark / One Light themes)
 - **Icons**: Lucide React
-- **Markdown**: React Markdown with syntax highlighting
-- **State Management**: React Context API
 
-## 📋 Prerequisites
+---
 
-Before you begin, ensure you have:
-- Node.js (v16 or higher)
-- npm or yarn
-- A Firebase account
-- A code editor (VS Code recommended)
+## 📋 Directory Structure
 
-## 🚀 Quick Start
+```text
+├── src/
+│   ├── assets/         # Images, vector logos
+│   ├── components/     # Reusable components (Navbar, Footer, Analytics, etc.)
+│   ├── contexts/       # Theme Context, Firebase Auth Context
+│   ├── firebase/       # Firebase app initialization configurations
+│   ├── pages/          # Layout Pages (Home, Tutorials, Cart, My Learning, Admin)
+│   ├── utils/          # firebaseHelpers.js database query routines
+│   ├── App.jsx         # App routes mapping
+│   └── main.jsx        # App entry point
+├── docs/               # System architecture and database design references
+├── firestore.rules     # Database rules security schemas
+└── package.json        # Node dependency manifest
+```
 
-### 1. Clone and Install
+---
 
+## ⚡ Quick Start
+
+### 1. Prerequisites
+Ensure you have the following installed locally:
+- [Node.js](https://nodejs.org/) (v16.0.0 or higher)
+- [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
+
+### 2. Installation
 ```bash
+# Clone the repository and navigate to root directory
+cd tutorial-hub-repo
+
 # Install dependencies
 npm install
 
-# Copy environment variables
-cp .env.example .env
-
-# Start development server
-npm run dev
+# Copy environment template
+cp .env.local.example .env.local
 ```
 
-### 2. Firebase Setup
-
-#### Create a Firebase Project
-
-1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Click "Create a project" (or select existing)
-3. Enter your project name
-4. Enable Google Analytics (optional)
-5. Choose your Google Analytics account
-6. Click "Create project"
-
-#### Enable Authentication
-
-1. In your Firebase project, go to **Authentication** in the left sidebar
-2. Click **Get started**
-3. Go to the **Sign-in method** tab
-4. Enable **Email/Password** and **Google** providers:
-   - For Email/Password: Just click enable
-   - For Google: Click enable, enter your project name, and copy the client ID (you'll need this later)
-
-#### Set up Firestore Database
-
-1. Go to **Firestore Database** in the left sidebar
-2. Click **Create database**
-3. Choose **Start in test mode** (you can change this later for production)
-4. Select a location for your database
-5. Click **Done**
-
-#### Set up Storage (for file uploads)
-
-1. Go to **Storage** in the left sidebar
-2. Click **Get started**
-3. Choose **Start in test mode**
-4. Click **Done**
-
-#### Get Your Firebase Config
-
-1. Go to **Project settings** (gear icon in the left sidebar)
-2. Scroll down to "Your apps" section
-3. Click the web icon (`</>`) to add a web app
-4. Enter an app nickname
-5. **Important**: Check "Also set up Firebase Hosting" (you can set this up later)
-6. Click **Register app**
-7. Copy the config object - you'll need these values for your `.env` file
-
-### 3. Configure Environment Variables
-
-Edit your `.env` file with the values from Firebase:
-
+### 3. Firebase Configuration
+Setup your project credentials in `.env.local`:
 ```env
-VITE_FIREBASE_API_KEY=AIzaSyC...your_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your-project-id.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your-project-id
-VITE_FIREBASE_STORAGE_BUCKET=your-project-id.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=123456789
-VITE_FIREBASE_APP_ID=1:123456789:web:abcdef123456
+VITE_FIREBASE_API_KEY=your_firebase_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+VITE_FIREBASE_APP_ID=your_app_id
 ```
 
-### 4. Set up Firebase Security Rules
-
-#### Firestore Rules
-
-Go to **Firestore Database > Rules** and update:
-
+### 4. Firestore Database Security Rules
+Review or update your `/firestore.rules` configuration:
 ```javascript
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can read/write their own profile
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
-
-    // Tutorials are readable by everyone, writable by admins
+    match /adminUsers/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
     match /tutorials/{tutorialId} {
       allow read: if true;
-      allow write: if request.auth != null &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      allow write: if request.auth != null;
     }
-
-    // Comments can be read by everyone, created by authenticated users
-    match /tutorials/{tutorialId}/comments/{commentId} {
-      allow read: if true;
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && resource.data.authorId == request.auth.uid;
-    }
-
-    // Progress tracking - users can only modify their own progress
     match /progress/{progressId} {
-      allow read, write: if request.auth != null &&
-        progressId == request.auth.uid + '_' + resource.data.tutorialId;
+      allow read, write: if request.auth != null;
     }
   }
 }
 ```
 
-#### Storage Rules
-
-Go to **Storage > Rules** and update:
-
-```javascript
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    // Thumbnails can be uploaded by admins, downloaded by everyone
-    match /thumbnails/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null &&
-        firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
-        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-  }
-}
-```
-
-### 5. Create Admin User
-
-After setting up authentication, you'll need to manually create an admin user. You can do this by:
-
-1. Registering a normal user account
-2. Going to Firebase Console > Firestore Database
-3. Finding your user document in the `users` collection
-4. Changing the `role` field from `"user"` to `"admin"`
-
-### 6. Add Sample Data
-
-You can add sample tutorials through the admin dashboard, or manually add them to Firestore:
-
-```javascript
-// Example tutorial document
-{
-  title: "Getting Started with React",
-  description: "Learn the basics of React development",
-  content: "# Welcome to React\n\nReact is a JavaScript library for building user interfaces...",
-  category: "React",
-  readTime: 15,
-  isPremium: false,
-  authorName: "Admin",
-  createdAt: new Date(),
-  updatedAt: new Date(),
-  thumbnail: "https://example.com/thumbnail.jpg", // optional
-  videoUrl: "https://www.youtube.com/embed/VIDEO_ID", // optional
-  sections: [] // optional - for multi-section tutorials
-}
-```
-
-## 📱 Usage
-
-### For Users
-
-1. **Browse Tutorials**: Visit the homepage to see featured tutorials
-2. **Search & Filter**: Use the search bar and category filters
-3. **Read Tutorials**: Click on any tutorial to read the content
-4. **Track Progress**: Mark tutorials as completed
-5. **Leave Comments**: Share your thoughts and feedback
-
-### For Admins
-
-1. **Access Dashboard**: Log in with an admin account and visit `/admin`
-2. **Create Tutorials**: Use the rich editor to create tutorials with:
-   - Markdown content
-   - Code snippets with syntax highlighting
-   - Images and videos
-   - Multiple sections
-3. **Manage Content**: Edit or delete existing tutorials
-4. **Premium Content**: Mark tutorials as premium for future monetization
-
-## 🎨 Customization
-
-### Themes
-
-The app supports light and dark modes. Users can toggle between themes using the button in the navbar.
-
-### Styling
-
-- **Tailwind CSS**: All styling uses Tailwind classes
-- **Custom Components**: Reusable button and card components in `src/index.css`
-- **Responsive Design**: Mobile-first approach with responsive breakpoints
-
-### Adding New Features
-
-1. **New Pages**: Add routes in `src/App.jsx` and create components in `src/pages/`
-2. **New Components**: Add to `src/components/` and import where needed
-3. **Firebase Functions**: Add new collections/rules as needed
-
-## 🚀 Deployment
-
-### Build for Production
-
+### 5. Running Locally
+Start the local Vite development server:
 ```bash
-npm run build
+npm run dev
 ```
-
-### Deploy to Firebase Hosting
-
-1. Install Firebase CLI:
-```bash
-npm install -g firebase-tools
-```
-
-2. Login to Firebase:
-```bash
-firebase login
-```
-
-3. Initialize hosting:
-```bash
-firebase init hosting
-```
-
-4. Deploy:
-```bash
-firebase deploy
-```
-
-### Other Deployment Options
-
-- **Vercel**: Connect your GitHub repo for automatic deployments
-- **Netlify**: Drag & drop the `dist` folder or connect via Git
-- **AWS S3 + CloudFront**: For scalable static hosting
-
-## 🔒 Security Best Practices
-
-- **Environment Variables**: Never commit `.env` files to version control
-- **Firebase Rules**: Regularly review and update security rules
-- **Input Validation**: All user inputs are validated on both client and server
-- **Authentication**: All sensitive operations require authentication
-- **File Uploads**: Images are validated and stored securely in Firebase Storage
-
-## 📊 Performance
-
-- **Code Splitting**: Vite automatically splits code for optimal loading
-- **Image Optimization**: Use WebP format for thumbnails
-- **Lazy Loading**: Components are loaded as needed
-- **Caching**: Firebase handles caching automatically
-
-## 🐛 Troubleshooting
-
-### Common Issues
-
-1. **Firebase Connection Issues**
-   - Check your `.env` variables are correct
-   - Ensure Firebase project is properly configured
-   - Check browser console for error messages
-
-2. **Authentication Problems**
-   - Verify Firebase Auth is enabled
-   - Check security rules allow the operations
-   - Ensure user roles are set correctly
-
-3. **Build Errors**
-   - Clear node_modules: `rm -rf node_modules && npm install`
-   - Check Node.js version compatibility
-   - Verify all dependencies are installed
-
-### Getting Help
-
-- Check Firebase documentation
-- Review browser developer tools
-- Check the console for error messages
-- Ensure all environment variables are set
-
-## 📝 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## 📞 Support
-
-For support, please create an issue in the GitHub repository or contact the maintainers.
+Open [http://localhost:5173](http://localhost:5173) in your web browser.
 
 ---
 
-## 📚 Documentation
+## 🔒 Security & Best Practices
 
-Comprehensive documentation is available in the `/docs` folder:
-
-- **[Getting Started](./docs/setup/QUICKSTART.md)** - 5-minute setup guide
-- **[Features Overview](./docs/features/FEATURES.md)** - All implemented features
-- **[Architecture](./docs/architecture/ARCHITECTURE.md)** - System design and tech stack
-- **[Database Schema](./docs/database/SCHEMA.md)** - Firestore collections
-- **[API Reference](./docs/api/API_REFERENCE.md)** - Firebase and helper APIs
-- **[Components Guide](./docs/components/COMPONENTS.md)** - React components
-- **[Development Workflow](./docs/guides/DEVELOPMENT_WORKFLOW.md)** - Dev best practices
-- **[Security Guide](./docs/guides/SECURITY.md)** - Security practices
-- **[Troubleshooting](./docs/guides/TROUBLESHOOTING.md)** - Common issues and solutions
+- **Secrets Handling**: Service account JSON files (`*-adminsdk-*.json`) are automatically ignored via `.gitignore` to prevent secret exposures.
+- **Merge Syncing**: All database progress tracking uses `setDoc(..., { merge: true })` to guarantee reliable syncing across first-time creation and subsequent updates.
+- **Offline Resilience**: When Firebase quotas are exceeded or connections drop, the platform transparently switches to `localStorage` caching for comments, bookmarks, and reader progress.
 
 ---
 
-## 🔗 Quick Links
+## 📚 Repository Documentation Index
 
-- [Firebase Documentation](https://firebase.google.com/docs)
-- [React Documentation](https://react.dev)
-- [Vite Documentation](https://vitejs.dev)
-- [Tailwind CSS Documentation](https://tailwindcss.com)
-- [React Router Documentation](https://reactrouter.com)
+For detailed guidelines and technical design specifics, refer to the documents in `/docs`:
+
+- 🚀 **[Getting Started Guide](./docs/setup/QUICKSTART.md)** — Step-by-step setup tutorial.
+- 🗄️ **[Database Schema Guide](./docs/database/SCHEMA.md)** — Collection details and query indexes.
+- 📑 **[Tutorial Data Guide](TUTORIAL_DATA_GUIDE.md)** — How content pagination and markdown parsing works.
+- 🔑 **[Authentication Setup Guide](AUTH_SETUP.md)** — Multi-role auth configurations.
+- 🔄 **[LocalStorage Fallback Guide](LOCALSTORAGE_FALLBACK.md)** — Client-side caching specifications.
 
 ---
 
-**Last Updated:** April 24, 2026
-#   d y n a m i c - t u t o r i a l - w e b s i t e 
- 
- 
+## 🤝 Contributing & Support
+
+1. Fork this repository.
+2. Create your feature branch (`git checkout -b feature/amazing-feature`).
+3. Commit your changes (`git commit -m 'feat: add amazing feature'`).
+4. Push to the branch (`git push origin feature/amazing-feature`).
+5. Open a Pull Request.
+
+For questions, issues, or suggestions, open a ticket on our GitHub [Issues page](https://github.com/paramitacoursera123-bit/tutorial-hub-repo/issues).
