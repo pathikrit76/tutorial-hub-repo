@@ -198,9 +198,59 @@ function Cart() {
             </button>
 
             {paymentStatus === 'success' && (
-              <div className="rounded-2xl border border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/60 p-4 text-green-800 dark:text-green-200">
-                <p className="font-semibold">Payment successful!</p>
-                <p className="text-sm">You can now access the premium tutorial in your library.</p>
+              <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 animate-fadeIn">
+                {/* Fullscreen Balloon Celebration Background */}
+                <div className="absolute inset-0 pointer-events-none overflow-hidden">
+                  <div className="balloon absolute bottom-[-100px] left-[5%] animate-floatUp" style={{ animationDelay: '0s' }}>🎈</div>
+                  <div className="balloon absolute bottom-[-100px] left-[15%] animate-floatUp" style={{ animationDelay: '2.5s' }}>🎈</div>
+                  <div className="balloon absolute bottom-[-100px] left-[25%] animate-floatUp" style={{ animationDelay: '0.8s' }}>🎈</div>
+                  <div className="balloon absolute bottom-[-100px] left-[40%] animate-floatUp" style={{ animationDelay: '3.2s' }}>🎈</div>
+                  <div className="balloon absolute bottom-[-100px] left-[55%] animate-floatUp" style={{ animationDelay: '1.2s' }}>🎈</div>
+                  <div className="balloon absolute bottom-[-100px] left-[70%] animate-floatUp" style={{ animationDelay: '2.0s' }}>🎈</div>
+                  <div className="balloon absolute bottom-[-100px] left-[85%] animate-floatUp" style={{ animationDelay: '0.4s' }}>🎈</div>
+                  <div className="balloon absolute bottom-[-100px] left-[93%] animate-floatUp" style={{ animationDelay: '3.8s' }}>🎈</div>
+                  
+                  {/* Confetti particles falling */}
+                  <div className="confetti absolute top-[-20px] left-[10%] animate-confettiFall" style={{ animationDelay: '0.2s', backgroundColor: '#ef4444' }}></div>
+                  <div className="confetti absolute top-[-20px] left-[20%] animate-confettiFall" style={{ animationDelay: '1.2s', backgroundColor: '#3b82f6' }}></div>
+                  <div className="confetti absolute top-[-20px] left-[35%] animate-confettiFall" style={{ animationDelay: '0.5s', backgroundColor: '#10b981' }}></div>
+                  <div className="confetti absolute top-[-20px] left-[50%] animate-confettiFall" style={{ animationDelay: '2.2s', backgroundColor: '#f59e0b' }}></div>
+                  <div className="confetti absolute top-[-20px] left-[65%] animate-confettiFall" style={{ animationDelay: '0.9s', backgroundColor: '#ec4899' }}></div>
+                  <div className="confetti absolute top-[-20px] left-[78%] animate-confettiFall" style={{ animationDelay: '1.7s', backgroundColor: '#8b5cf6' }}></div>
+                  <div className="confetti absolute top-[-20px] left-[90%] animate-confettiFall" style={{ animationDelay: '0.1s', backgroundColor: '#06b6d4' }}></div>
+                </div>
+
+                {/* Modal Card */}
+                <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 max-w-md w-full text-center relative shadow-2xl border border-gray-100 dark:border-gray-700 animate-scaleUp z-10">
+                  <div className="inline-flex items-center justify-center w-20 h-20 bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-300 rounded-full mb-6">
+                    <svg className="w-10 h-10 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+
+                  <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">Congratulations!</h2>
+                  <p className="text-gray-600 dark:text-gray-300 mt-2 font-medium">
+                    You have successfully purchased this course
+                  </p>
+                  <p className="text-primary-600 dark:text-primary-400 font-bold mt-4 text-xl leading-snug">
+                    {tutorial.title}
+                  </p>
+
+                  <div className="flex flex-col gap-3 pt-6">
+                    <button
+                      onClick={() => navigate(`/tutorial/${tutorial.id}`)}
+                      className="w-full py-3 rounded-2xl bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold text-center transition-all duration-200 transform hover:scale-102 active:scale-98 shadow-lg shadow-green-500/25 animate-pulse"
+                    >
+                      Start Learning Now
+                    </button>
+                    <button
+                      onClick={() => navigate('/learning')}
+                      className="w-full py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold text-center transition-all duration-200 transform hover:scale-102 active:scale-98"
+                    >
+                      Go to My Learning
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
 

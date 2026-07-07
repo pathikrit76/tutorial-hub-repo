@@ -688,6 +688,84 @@ export async function getUserSavedTutorials(userId, userRole = 'user') {
   }
 }
 
+/**
+ * Get user's purchased tutorials
+ */
+export async function getUserPurchasedTutorials(userId, userRole = 'user') {
+  try {
+    const purchasedTutorialIds = await getUserPurchasedTutorialIds(userId, userRole);
+    const tutorials = [];
+    for (const tutorialId of purchasedTutorialIds) {
+      const tutorial = await getTutorial(tutorialId);
+      if (tutorial) {
+        tutorials.push(tutorial);
+      }
+    }
+    return tutorials;
+  } catch (error) {
+    console.error('Error getting purchased tutorials:', error);
+    return [];
+  }
+}
+
+/**
+ * Get user's in-progress tutorials
+ */
+export async function getUserInProgressTutorials(userId) {
+  if (!userId) return [];
+  
+  try {
+    const progressRef = collection(db, 'progress');
+    const q = query(progressRef, where('userId', '==', userId));
+    const snapshot = await getDocs(q);
+    const progressDocs = snapshot.docs.map(doc => doc.data());
+    
+    const tutorials = [];
+    for (const prog of progressDocs) {
+      if ((prog.completedSections && prog.completedSections.length > 0) || prog.completed) {
+        const tutorial = await getTutorial(prog.tutorialId);
+        if (tutorial) {
+          tutorials.push({
+            ...tutorial,
+            progress: prog
+          });
+        }
+      }
+    }
+    return tutorials;
+  } catch (error) {
+    console.warn('Error fetching in-progress tutorials from Firestore, using localStorage:', error);
+  }
+
+  // Fallback to localStorage
+  const prefix = `progress_${userId}_`;
+  const tutorials = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(prefix)) {
+        const stored = localStorage.getItem(key);
+        if (stored) {
+          const prog = JSON.parse(stored);
+          if ((prog.completedSections && prog.completedSections.length > 0) || prog.completed) {
+            const tutorial = await getTutorial(prog.tutorialId);
+            if (tutorial) {
+              tutorials.push({
+                ...tutorial,
+                progress: prog
+              });
+            }
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Error parsing progress from localStorage:', err);
+  }
+  return tutorials;
+}
+
+
 function getPurchasedTutorialsStorageKey(userId) {
   return `purchasedTutorials_${userId || 'guest'}`;
 }
@@ -907,4 +985,91 @@ export async function getCategoryDistribution() {
     console.error('Error getting category distribution:', error);
     return [];
   }
+}
+
+/**
+ * Helper to split a tutorial's content into multiple pages/sections if it does not have sections.
+ * Splits by "## " (H2 headers). If no "## " headers are found, splits by H3 or returns a single introduction section.
+ */
+export function getTutorialPages(tutorial) {
+  if (!tutorial) return [];
+  if (tutorial.sections && tutorial.sections.length > 0) {
+    return tutorial.sections;
+  }
+
+  const content = tutorial.content || '';
+  // Try splitting by "## " (H2 markdown headers)
+  const parts = content.split(/\n## /);
+  
+  if (parts.length <= 1) {
+    // Try splitting by "### " (H3 markdown headers) as fallback
+    const h3Parts = content.split(/\n### /);
+    if (h3Parts.length <= 1) {
+      // If we can't split by H2 or H3, return a single section containing the entire content
+      return [{
+        title: 'Introduction',
+        content: content,
+        videoUrl: tutorial.videoUrl || ''
+      }];
+    }
+    
+    const generatedSections = [];
+    let introContent = h3Parts[0].trim();
+    const h1Match = introContent.match(/^#\s+(.+)\n([\s\S]*)/);
+    if (h1Match) {
+      introContent = h1Match[2].trim();
+    }
+    
+    if (introContent) {
+      generatedSections.push({
+        title: 'Introduction',
+        content: introContent,
+        videoUrl: tutorial.videoUrl || ''
+      });
+    }
+    
+    for (let i = 1; i < h3Parts.length; i++) {
+      const part = h3Parts[i];
+      const lines = part.split('\n');
+      const title = lines[0].trim();
+      const sectionContent = lines.slice(1).join('\n').trim();
+      generatedSections.push({
+        title: title,
+        content: `### ${title}\n\n${sectionContent}`,
+        videoUrl: ''
+      });
+    }
+    return generatedSections;
+  }
+
+  const generatedSections = [];
+  let introContent = parts[0].trim();
+  // Strip H1 header from the intro content if present
+  const h1Match = introContent.match(/^#\s+(.+)\n([\s\S]*)/);
+  if (h1Match) {
+    introContent = h1Match[2].trim();
+  }
+
+  if (introContent) {
+    generatedSections.push({
+      title: 'Introduction',
+      content: introContent,
+      videoUrl: tutorial.videoUrl || ''
+    });
+  }
+
+  for (let i = 1; i < parts.length; i++) {
+    const part = parts[i];
+    const lines = part.split('\n');
+    const title = lines[0].trim();
+    const sectionContent = lines.slice(1).join('\n').trim();
+    
+    generatedSections.push({
+      title: title,
+      content: `## ${title}\n\n${sectionContent}`,
+      videoUrl: ''
+    });
+  }
+
+  return generatedSections;
 }

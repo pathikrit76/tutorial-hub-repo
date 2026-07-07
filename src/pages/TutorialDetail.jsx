@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { doc, getDoc, updateDoc, collection, addDoc, getDocs, query, orderBy, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, orderBy, deleteDoc } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { useAuth } from '../contexts/AuthContext';
-import { incrementTutorialViews, getUserSavedTutorialIds, saveTutorialToUser, removeSavedTutorial, getUserPurchasedTutorialIds } from '../utils/firebaseHelpers';
+import { incrementTutorialViews, getUserSavedTutorialIds, saveTutorialToUser, removeSavedTutorial, getUserPurchasedTutorialIds, getTutorialPages } from '../utils/firebaseHelpers';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -156,10 +156,9 @@ function TutorialDetail() {
     }
   }, [commentError]);
 
+  const sections = tutorial ? getTutorialPages(tutorial) : [];
   const hasPremiumAccess = !tutorial?.isPremium || isPurchased;
-  const freeSectionLimitIndex = tutorial?.sections
-    ? Math.max(0, Math.ceil(tutorial.sections.length * 0.35) - 1)
-    : 0;
+  const freeSectionLimitIndex = Math.max(0, Math.ceil(sections.length * 0.35) - 1);
 
   const handlePurchase = () => {
     if (!tutorial) return;
@@ -244,6 +243,7 @@ function TutorialDetail() {
   };
 
   const checkProgress = async () => {
+    let progressLoaded = false;
     try {
       if (currentUser) {
         // Try Firestore first
@@ -261,27 +261,36 @@ function TutorialDetail() {
           console.log('✅ Progress loaded from Firestore');
           
           // Calculate percentage
-          const totalSections = tutorial?.sections?.length || 1;
+          const totalSections = sections.length || 1;
           const percentage = calculateProgressPercentage((data.completedSections || []).length, totalSections);
           setProgressPercentage(percentage);
-          return;
+          progressLoaded = true;
         }
       }
     } catch (error) {
       console.warn('⚠️ Firestore unavailable, using localStorage:', error.message);
     }
 
-    // Fallback to localStorage or guest progress
-    const storageProgress = getProgressFromStorage();
-    if (storageProgress) {
-      setCompleted(storageProgress.completed || false);
-      setCurrentSection(storageProgress.currentSection || 0);
-      setCompletedSections(storageProgress.completedSections || []);
-      
-      const totalSections = tutorial?.sections?.length || 1;
-      const percentage = calculateProgressPercentage((storageProgress.completedSections || []).length, totalSections);
-      setProgressPercentage(percentage);
-      console.log('✅ Progress loaded from localStorage');
+    if (!progressLoaded) {
+      // Fallback to localStorage or guest progress
+      const storageProgress = getProgressFromStorage();
+      if (storageProgress) {
+        setCompleted(storageProgress.completed || false);
+        setCurrentSection(storageProgress.currentSection || 0);
+        setCompletedSections(storageProgress.completedSections || []);
+        
+        const totalSections = sections.length || 1;
+        const percentage = calculateProgressPercentage((storageProgress.completedSections || []).length, totalSections);
+        setProgressPercentage(percentage);
+        console.log('✅ Progress loaded from localStorage');
+      } else {
+        // Reset progress state for new tutorial with no progress to prevent leakage
+        setCompleted(false);
+        setCurrentSection(0);
+        setCompletedSections([]);
+        setProgressPercentage(0);
+        console.log('✅ Progress reset for new tutorial (no saved progress)');
+      }
     }
   };
 
@@ -315,7 +324,7 @@ function TutorialDetail() {
 
 
   const saveProgress = async (sectionIndex, completedSectionsList) => {
-    const totalSections = tutorial?.sections?.length || 1;
+    const totalSections = sections.length || 1;
     const percentage = calculateProgressPercentage(completedSectionsList.length, totalSections);
     setCurrentSection(sectionIndex);
     setCompletedSections(completedSectionsList);
@@ -333,7 +342,7 @@ function TutorialDetail() {
     if (currentUser) {
       try {
         const progressRef = doc(db, 'progress', `${currentUser.uid}_${id}`);
-        await updateDoc(progressRef, progressData);
+        await setDoc(progressRef, progressData, { merge: true });
       } catch (firestoreError) {
         console.warn('⚠️ Firestore unavailable for section update, using localStorage');
       }
@@ -629,7 +638,7 @@ function TutorialDetail() {
     return <div>Tutorial not found</div>;
   }
 
-  const currentSectionData = tutorial.sections?.[currentSection];
+  const currentSectionData = sections[currentSection];
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -701,7 +710,7 @@ function TutorialDetail() {
             </div>
             <div className="flex items-center justify-between mt-2">
               <span className="text-xs text-gray-500 dark:text-gray-400">
-                {completedSections.length} of {tutorial.sections?.length || 1} sections completed
+                {completedSections.length} of {sections.length} sections completed
               </span>
             </div>
           </div>
@@ -774,7 +783,7 @@ function TutorialDetail() {
             )}
 
             <div className="space-y-2">
-              {tutorial.sections?.map((section, index) => {
+              {sections.map((section, index) => {
                 const locked = !canAccessFreeSection(index);
                 return (
                   <button
@@ -817,15 +826,15 @@ function TutorialDetail() {
               </button>
               <div className="text-center">
                 <span className="text-sm text-gray-600 dark:text-gray-300">
-                  Section {currentSection + 1} of {tutorial.sections?.length || 0}
+                  Section {currentSection + 1} of {sections.length}
                 </span>
                 <h3 className="font-semibold text-gray-900 dark:text-white">
                   {currentSectionData?.title}
                 </h3>
               </div>
               <button
-                onClick={() => handleSectionChange(Math.min((tutorial.sections?.length || 1) - 1, currentSection + 1))}
-                disabled={currentSection === (tutorial.sections?.length || 1) - 1}
+                onClick={() => handleSectionChange(Math.min(sections.length - 1, currentSection + 1))}
+                disabled={currentSection === sections.length - 1}
                 className="btn btn-secondary flex items-center gap-2 disabled:opacity-50"
               >
                 Next <ChevronRight size={16} />
@@ -902,7 +911,7 @@ function TutorialDetail() {
                   >
                     {completedSections.includes(currentSection)
                       ? 'Section Completed'
-                      : currentSection === (tutorial.sections?.length || 1) - 1
+                      : currentSection === sections.length - 1
                       ? 'Finish Tutorial'
                       : 'Mark Section Complete'}
                   </button>
@@ -910,7 +919,7 @@ function TutorialDetail() {
                     <span className="text-sm text-green-700 dark:text-green-200">
                       This section is already marked complete.
                     </span>
-                  ) : currentSection === (tutorial.sections?.length || 1) - 1 ? (
+                  ) : currentSection === sections.length - 1 ? (
                     <span className="text-sm text-gray-600 dark:text-gray-300">
                       Click to mark the final section as complete and finish the tutorial.
                     </span>

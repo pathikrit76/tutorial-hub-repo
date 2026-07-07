@@ -39,5 +39,9 @@ firestore-debug.log
 *.tmp
 *.temp
 
-#package file
+# package file
 package-lock.json
+
+# Service Account Keys & Secrets
+*-adminsdk-*.json
+*.json.local
